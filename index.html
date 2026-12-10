@@ -1,0 +1,36 @@
+<!doctype html>
+<!-- © 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0828">
+<title>Magic Wand</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<canvas id="cv"></canvas>
+<video id="vid" playsinline muted></video>
+<header><h1>Magic</h1><div id="status" class="pill"><i></i><span id="stxt">Pick how to play</span></div></header>
+<p id="hint">Pinch your thumb and finger to write in the air. Let go to cast.</p>
+<nav id="book" aria-label="Spell book"></nav>
+<div id="toast"></div>
+<section id="intro">
+  <div class="card">
+    <h2>Magic</h2>
+    <p class="lead">Draw a shape in the air and it comes to life.</p>
+    <ul class="steps">
+      <li><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 22c-3-3-2-7 1-8l3 5-1-9c0-3 4-3 4 0l1 8 1-6c1-3 5-2 4 1l-1 8c2 1 3 3 2 6-2 5-9 8-14 3z"/></svg><span>Pinch thumb and finger together to write</span></li>
+      <li><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 28c4-14 20-14 24 0M12 14l3 3M28 14l-3 3M20 8v4"/></svg><span>Let go and the spell is cast</span></li>
+      <li><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6l4 9 10 1-8 6 3 10-9-6-9 6 3-10-8-6 10-1z"/></svg><span>Seven shapes: circle, star, heart, spiral, zigzag, triangle and a straight line</span></li>
+    </ul>
+    <div class="go"><button id="goCam" class="big">Use my camera</button><button id="goMouse" class="alt">Use mouse or finger</button></div>
+    <p class="fine">Nothing is recorded or uploaded. The camera stays in your browser.</p>
+  </div>
+</section>
+<footer>© 2026 Huba Rahman</footer>
+<script src="recog.js"></script>
+<script src="spells.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
