@@ -38,3 +38,4 @@ footer{position:fixed;bottom:max(6px,env(safe-area-inset-bottom));width:100%;tex
 @keyframes rise{from{opacity:0;transform:translateY(18px)}}
 @media(prefers-reduced-motion:reduce){.card{animation:none}}
 @media(max-width:520px){#book button{min-width:56px}#hint{font-size:13px}}
+@media(max-width:480px){header{top:max(60px,env(safe-area-inset-top))}h1{position:fixed;left:18px;top:12px}.pill{font-size:12px;margin-left:auto}}
