@@ -42,7 +42,7 @@ async function startCamera(){
   try{status('Asking for camera');const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}},audio:false});vid.srcObject=st;await vid.play();camOn=true;}
   catch(e){status('No camera · use the mouse','err');toast('No camera found. You can draw with the mouse or your finger.');return;}
   status('Loading hand tracking');
-  for(const b of CDNS){try{if(typeof Hands==='undefined')await loadScript(b+'hands.js');const h=new Hands({locateFile:f=>b+f});h.setOptions({maxNumHands:1,modelComplexity:1,minDetectionConfidence:.6,minTrackingConfidence:.5});h.onResults(r=>{raw=r.multiHandLandmarks||[];});await h.initialize();model=h;break;}catch(e){}}
+  for(const b of CDNS){try{if(typeof Hands==='undefined')await loadScript(b+'hands.js');const h=new Hands({locateFile:f=>b+f});h.setOptions({maxNumHands:1,modelComplexity:1,minDetectionConfidence:.5,minTrackingConfidence:.4});h.onResults(r=>{raw=r.multiHandLandmarks||[];});await h.initialize();model=h;break;}catch(e){}}
   if(!model){status('Hand tracking blocked · use the mouse','err');return;}
   status('Show your hand · point to write','ok');
   (async function pump(){if(model&&vid.readyState>=2&&!busy){busy=true;try{await model.send({image:vid});}catch(e){}busy=false;}requestAnimationFrame(pump);})();
@@ -54,7 +54,7 @@ $('#goMouse').onclick=()=>{audio();$('#intro').classList.add('off');status('Draw
 // ---------- writing ----------
 let stroke=null,ghosts=[],wand={x:W/2,y:H/2,on:false,pinch:false,lost:0},pinching=false;
 function begin(x,y){stroke={pts:[{x,y}],t:0};}
-function add(x,y){if(!stroke)return;const l=stroke.pts[stroke.pts.length-1];if(Math.hypot(x-l.x,y-l.y)>5)stroke.pts.push({x,y});}
+function add(x,y){if(!stroke)return;const l=stroke.pts[stroke.pts.length-1];const d=Math.hypot(x-l.x,y-l.y);if(d>4){const n=Math.floor(d/14);for(let i=1;i<=n;i++)stroke.pts.push({x:l.x+(x-l.x)*i/(n+1),y:l.y+(y-l.y)*i/(n+1)});stroke.pts.push({x,y});}}
 function end(){if(!stroke)return;const pts=stroke.pts;stroke=null;if(pts.length<8){return;}
   const r=MG.recognize(pts);if(!r){return;}ghosts.push({pts,t:0});
   if(!r.name){MG.fizzle(r.box.cx,r.box.cy);toast('Not a spell I know. Try a circle, star, heart, spiral, zigzag, triangle or a line.');return;}
@@ -74,13 +74,21 @@ cv.addEventListener('pointermove',e=>{wand.x=e.clientX;wand.y=e.clientY;wand.on=
 const up=()=>{if(!model)end();};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 // hand: point one finger to write, open the hand to cast
 let ptT=0,noT=0;
+// adaptive smoothing: steady when the finger is slow (no shake), instant when it moves fast (no lag)
+const EF={x:0,y:0,px:0,py:0,vx:0,vy:0,init:false};
+function ease(dt,sp){const f=1.6+sp*.012;return 1-Math.exp(-dt*clamp(f*6,10,90));}
 function readHand(dt){
-  if(!raw.length){wand.lost+=dt;if(pinching&&wand.lost>.25){pinching=false;end();}if(wand.lost>.6&&model)wand.on=false;ptT=0;return;}
-  const lm=raw[0],m=camRect(),P=i=>({x:m.ox+(1-lm[i].x)*m.dw,y:m.oy+lm[i].y*m.dh}),w=i=>Math.hypot(lm[0].x-lm[i].x,lm[0].y-lm[i].y);
-  const up=w(8)>w(6)*1.1&&w(8)>w(5)*1.45,curled=[[12,10],[16,14],[20,18]].filter(([t,q])=>w(t)<w(q)*1.2).length,pt=up&&curled>=2;
-  const tip=P(8);wand.lost=0;wand.on=true;const k=1-Math.exp(-dt*24);wand.x=lerp(wand.x,tip.x,k);wand.y=lerp(wand.y,tip.y,k);
+  if(!raw.length){wand.lost+=dt;if(pinching&&wand.lost>.5){pinching=false;end();}if(wand.lost>.6&&model)wand.on=false;ptT=0;EF.init=false;return;}
+  const lm=raw[0],m=camRect(),P=i=>({x:m.ox+(1-lm[i].x)*m.dw,y:m.oy+lm[i].y*m.dh}),w=i=>Math.hypot(lm[0].x-lm[i].x,lm[0].y-lm[i].y),hs=w(9)||.1;
+  const idx=w(8)>w(6)*1.05&&w(8)>w(5)*1.3&&w(8)>hs*1.05,curled=[[12,10],[16,14],[20,18]].filter(([t,q])=>w(t)<w(q)*1.25).length;
+  const pt=pinching?idx&&curled>=1:idx&&curled>=2;
+  const tip=P(8);wand.lost=0;wand.on=true;
+  if(!EF.init){EF.x=tip.x;EF.y=tip.y;EF.init=true;}
+  const sp=Math.hypot(tip.x-EF.x,tip.y-EF.y)/Math.max(dt,.008),k=ease(dt,sp);EF.x=lerp(EF.x,tip.x,k);EF.y=lerp(EF.y,tip.y,k);
+  // the glow sits a hair beyond the fingertip, along the finger, like a wand tip
+  const d=P(7),ex=EF.x-d.x,ey=EF.y-d.y,el=Math.hypot(ex,ey)||1,ext=Math.min(34,el*.6);wand.x=EF.x+ex/el*ext;wand.y=EF.y+ey/el*ext;
   if(pt){ptT+=dt;noT=0;}else{noT+=dt;ptT=0;}
-  if(!pinching&&ptT>.1){pinching=true;begin(wand.x,wand.y);}else if(pinching&&noT>.2){pinching=false;end();}
+  if(!pinching&&ptT>.08){pinching=true;begin(wand.x,wand.y);}else if(pinching&&noT>.3){pinching=false;end();}
   if(pinching)add(wand.x,wand.y);wand.pinch=pinching;}
 
 // ---------- drawing ----------
