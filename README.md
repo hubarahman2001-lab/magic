@@ -5,7 +5,7 @@ Live: https://hubarahman2001-lab.github.io/magic/
 Draw a shape in the air with your webcam and it turns into a spell. No camera? Draw with the mouse or your finger.
 
 ## How to play
-- Pinch your thumb and finger together to write, let go to cast.
+- Point one finger at the camera and move it to write in the air, open your hand to cast. The Spellbook button shows every shape and what it casts.
 - Or press and drag with the mouse or finger.
 - Tap a spell in the book at the bottom to see it cast.
 

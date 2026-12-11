@@ -11,17 +11,18 @@
 <body>
 <canvas id="cv"></canvas>
 <video id="vid" playsinline muted></video>
-<header><h1>Magic</h1><div id="status" class="pill"><i></i><span id="stxt">Pick how to play</span></div></header>
-<p id="hint">Pinch your thumb and finger to write in the air. Let go to cast.</p>
+<header><h1>Magic</h1><div class="hr"><button id="bookbtn" class="pill btn" aria-label="Open the spellbook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v13"/></svg><span>Spellbook</span></button><div id="status" class="pill"><i></i><span id="stxt">Pick how to play</span></div></div></header>
+<section id="sb" class="off" aria-label="Spellbook"><div class="sbp"><button id="sbx" class="sbclose" aria-label="Close the spellbook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2>Spellbook</h2><ol class="how"><li><b>Point</b> one finger at the screen and move it. A golden trail follows you.</li><li><b>Draw</b> one of the shapes below, about as big as your hand.</li><li><b>Open your hand</b> (or lift your finger) and the spell is cast. With a mouse: press, drag, let go.</li></ol><div id="sbg"></div><p class="sbn">Tap any page to watch the spell.</p></div></section>
+<p id="hint">Point one finger to write. Open your hand to cast. Tap Spellbook to see every shape.</p>
 <nav id="book" aria-label="Spell book"></nav>
-<div id="toast"></div>
+<div id="toast"></div><div id="banner" aria-live="polite"></div>
 <section id="intro">
   <div class="card">
     <h2>Magic</h2>
     <p class="lead">Draw a shape in the air and it comes to life.</p>
     <ul class="steps">
-      <li><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 22c-3-3-2-7 1-8l3 5-1-9c0-3 4-3 4 0l1 8 1-6c1-3 5-2 4 1l-1 8c2 1 3 3 2 6-2 5-9 8-14 3z"/></svg><span>Pinch thumb and finger together to write</span></li>
-      <li><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 28c4-14 20-14 24 0M12 14l3 3M28 14l-3 3M20 8v4"/></svg><span>Let go and the spell is cast</span></li>
+      <li><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 22c-3-3-2-7 1-8l3 5-1-9c0-3 4-3 4 0l1 8 1-6c1-3 5-2 4 1l-1 8c2 1 3 3 2 6-2 5-9 8-14 3z"/></svg><span>Point one finger and move it to write in the air</span></li>
+      <li><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 28c4-14 20-14 24 0M12 14l3 3M28 14l-3 3M20 8v4"/></svg><span>Open your hand (or lift the finger) and the spell is cast</span></li>
       <li><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6l4 9 10 1-8 6 3 10-9-6-9 6 3-10-8-6 10-1z"/></svg><span>Seven shapes: circle, star, heart, spiral, zigzag, triangle and a straight line</span></li>
     </ul>
     <div class="go"><button id="goCam" class="big">Use my camera</button><button id="goMouse" class="alt">Use mouse or finger</button></div>
